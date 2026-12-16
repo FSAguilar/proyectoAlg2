@@ -9,15 +9,15 @@ struct Cable {
     int to;
     int normalWeight;
     int reducedWeight;
-    bool useReducedWeight;
 };
 
 struct Result {
     bool reachable;
-    int distance;
+    long long distance;
+    int reductionsUsed;
     std::vector<int> path;
 };
 
-Result solve(int nodes, const std::vector<Cable> &cables, int source, int destination);
+Result solve(int nodes, const std::vector<Cable> &cables, int source, int destination, int maxReductions = 10);
 
 }
