@@ -1,47 +1,41 @@
-#include <iostream>
-#include <numeric>
-#include <vector>
+#include "union_find.h"
 
-class UnionFind {
+#include <numeric>
+#include <stdexcept>
+
+namespace union_find {
+namespace {
+
+class DisjointSet {
     std::vector<int> parent, size;
 
 public:
-    explicit UnionFind(int n) : parent(n), size(n, 1) { std::iota(parent.begin(), parent.end(), 0); }
-
-    int find(int node) {
-        return parent[node] == node ? node : parent[node] = find(parent[node]);
-    }
-
+    explicit DisjointSet(int n) : parent(n), size(n, 1) { std::iota(parent.begin(), parent.end(), 0); }
+    int find(int node) { return parent[node] == node ? node : parent[node] = find(parent[node]); }
     void unite(int a, int b) {
         a = find(a); b = find(b);
         if (a == b) return;
         if (size[a] < size[b]) std::swap(a, b);
-        parent[b] = a;
-        size[a] += size[b];
+        parent[b] = a; size[a] += size[b];
     }
 };
 
-int main() {
-    int computers, connections;
-    std::cin >> computers >> connections;
-    UnionFind network(computers);
+void validateNode(int node, int computers) {
+    if (node < 0 || node >= computers) throw std::invalid_argument("El nodo está fuera de rango.");
+}
 
-    for (int i = 0; i < connections; ++i) {
-        int a, b;
-        std::cin >> a >> b;
-        network.unite(a, b);
-    }
+}
 
-    int a, b, target;
-    std::cin >> a >> b >> target;
-    std::cout << (network.find(a) == network.find(b) ? "Misma red\n" : "Redes diferentes\n");
-    std::cout << "Computadoras conectadas a " << target << ": ";
-    int total = 0;
-    for (int computer = 0; computer < computers; ++computer) {
-        if (network.find(computer) == network.find(target)) {
-            if (total++) std::cout << ", ";
-            std::cout << computer;
-        }
-    }
-    std::cout << "\nTotal: " << total << '\n';
+Result solve(int computers, const std::vector<std::pair<int, int>> &connections,
+             int firstComputer, int secondComputer, int targetComputer) {
+    if (computers <= 0) throw std::invalid_argument("Debe existir al menos una computadora.");
+    validateNode(firstComputer, computers); validateNode(secondComputer, computers); validateNode(targetComputer, computers);
+    DisjointSet network(computers);
+    for (const auto &[a, b] : connections) { validateNode(a, computers); validateNode(b, computers); network.unite(a, b); }
+    Result result{network.find(firstComputer) == network.find(secondComputer), {}};
+    for (int computer = 0; computer < computers; ++computer)
+        if (network.find(computer) == network.find(targetComputer)) result.connectedComputers.push_back(computer);
+    return result;
+}
+
 }
