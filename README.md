@@ -16,7 +16,15 @@ make
 ./proyectoAlg2
 ```
 
-`main.cpp` construye tres pestañas interactivas y llama a los algoritmos. Los componentes reutilizables de la interfaz están en `ui/`; por ejemplo, `ui::button(...)` crea un botón y conecta su callback. La implementación de cada algoritmo sigue en su carpeta y se expone mediante su archivo `.h`.
+`main.cpp` muestra un menú y deriva a una interfaz independiente por algoritmo. Las vistas están en `ui/union_find/`, `ui/programacion_dinamica/` y `ui/dijkstra/`; los componentes reutilizables están en `ui/ui.*`.
+
+La interfaz usa botones, pantallas de configuración, tablas/listas y áreas de dibujo. Para grafos grandes dibuja solo una vista parcial, pero los algoritmos conservan sus límites de entrada.
+
+Límites principales:
+
+- Union-Find: `N` y conexiones del orden de `10^5`, con unión por tamaño y compresión de caminos.
+- Programación dinámica: hasta `10^5` días para las tres actividades.
+- Dijkstra: grafos grandes y hasta `10` reducciones por camino. Cada cable tiene peso normal y reducido; el algoritmo decide qué cables reducir.
 
 Entrada esperada después de elegir una opción:
 

@@ -8,7 +8,10 @@ SOURCES = main.cpp \
           union_find/union_find.cpp \
           programacion_dinamica/programacion_dinamica.cpp \
           dijkstra/dijkstra.cpp \
-          ui/ui.cpp
+          ui/ui.cpp \
+          ui/union_find/union_find_view.cpp \
+          ui/programacion_dinamica/programacion_dinamica_view.cpp \
+          ui/dijkstra/dijkstra_view.cpp
 
 all: $(TARGET)
 

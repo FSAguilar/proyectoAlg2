@@ -9,6 +9,7 @@ namespace ui {
 GtkWidget *label(const char *text);
 GtkWidget *entry(const char *placeholder = "");
 GtkWidget *button(const char *text, GCallback callback, gpointer data);
+GtkWidget *iconButton(const char *text, const char *iconName, GCallback callback, gpointer data);
 GtkWidget *list();
 GtkWidget *scrolled(GtkWidget *child, int height = 130);
 GtkWidget *verticalBox(int spacing = 8);

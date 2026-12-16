@@ -24,6 +24,14 @@ GtkWidget *button(const char *text, GCallback callback, gpointer data) {
     return widget;
 }
 
+GtkWidget *iconButton(const char *text, const char *iconName, GCallback callback, gpointer data) {
+    GtkWidget *widget = button(text, callback, data);
+    GtkWidget *image = gtk_image_new_from_icon_name(iconName, GTK_ICON_SIZE_BUTTON);
+    gtk_button_set_image(GTK_BUTTON(widget), image);
+    gtk_button_set_always_show_image(GTK_BUTTON(widget), TRUE);
+    return widget;
+}
+
 GtkWidget *list() {
     GtkWidget *widget = gtk_list_box_new();
     gtk_list_box_set_selection_mode(GTK_LIST_BOX(widget), GTK_SELECTION_NONE);

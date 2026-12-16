@@ -35,13 +35,13 @@ void draw(GtkWidget *widget, cairo_t *cr, gpointer data) {
     const double width = allocation.width, height = allocation.height; cairo_set_source_rgb(cr, 0.97, 0.98, 1.0); cairo_paint(cr);
     if (page->computers == 0) return;
     const int visible = std::min(page->computers, 40); const double cx = width / 2.0, cy = height / 2.0, radius = std::min(width, height) * 0.34;
-    auto point = [&](int node) { double angle = 2.0 * M_PI * node / visible - M_PI / 2.0; return std::pair<double, double>{cx + radius * std::cos(angle), cy + radius * std::sin(angle)}; };
+    auto point = [&](int node) { double angle = 2.0 * G_PI * node / visible - G_PI / 2.0; return std::pair<double, double>{cx + radius * std::cos(angle), cy + radius * std::sin(angle)}; };
     cairo_set_line_width(cr, 2.0); cairo_set_source_rgb(cr, 0.55, 0.62, 0.75);
     for (const auto &[from, to] : page->edges) if (from < visible && to < visible) { auto a = point(from), b = point(to); cairo_move_to(cr, a.first, a.second); cairo_line_to(cr, b.first, b.second); cairo_stroke(cr); }
     int queryA = -1, queryB = -1; try { queryA = ui::integer(page->queryFrom, "A"); queryB = ui::integer(page->queryTo, "B"); } catch (...) {}
     for (int node = 0; node < visible; ++node) {
         auto [x, y] = point(node); bool selected = node == queryA || node == queryB;
-        cairo_set_source_rgb(cr, selected ? 0.88 : 0.20, selected ? 0.34 : 0.48, selected ? 0.30 : 0.85); cairo_arc(cr, x, y, 18, 0, 2 * M_PI); cairo_fill(cr);
+        cairo_set_source_rgb(cr, selected ? 0.88 : 0.20, selected ? 0.34 : 0.48, selected ? 0.30 : 0.85); cairo_arc(cr, x, y, 18, 0, 2 * G_PI); cairo_fill(cr);
         cairo_set_source_rgb(cr, 1, 1, 1); cairo_move_to(cr, x - 5, y + 5); cairo_show_text(cr, std::to_string(node).c_str());
     }
     if (page->computers > visible) { cairo_set_source_rgb(cr, 0.15, 0.15, 0.15); cairo_move_to(cr, 12, height - 12); cairo_show_text(cr, "Vista parcial: use los contadores para grafos grandes."); }

@@ -1,3 +1,5 @@
 .obsidian*
 proyectoAlg2
 build/
+
+*.exe
