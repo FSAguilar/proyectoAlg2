@@ -18,7 +18,7 @@ struct Page {
     GtkWidget *window;
     GtkWidget *rootStack;
     GtkWidget *internalStack;
-    GtkWidget *size, *from, *to, *queryFrom, *queryTo;
+    GtkWidget *size, *example, *from, *to, *queryFrom, *queryTo;
     GtkWidget *connections, *networkCount, *result, *drawing;
     int computers = 0;
     std::vector<std::pair<int, int>> edges;
@@ -27,6 +27,15 @@ struct Page {
 void setLabel(GtkWidget *widget, const std::string &value) { gtk_label_set_text(GTK_LABEL(widget), value.c_str()); }
 void clear(GtkWidget *widget) { gtk_entry_set_text(GTK_ENTRY(widget), ""); }
 bool valid(int node, int size) { return node >= 0 && node < size; }
+
+std::vector<std::pair<int, int>> exampleEdges(int example) {
+    if (example == 1) return {{0, 1}, {1, 2}, {3, 4}};
+    if (example == 2) return {{0, 1}, {1, 2}, {2, 3}, {4, 5}, {6, 7}};
+    if (example == 3) return {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {6, 7}, {7, 8}, {8, 9}};
+    return {};
+}
+
+int exampleSize(int example) { return example == 1 ? 6 : example == 2 ? 8 : example == 3 ? 10 : 0; }
 
 void back(GtkWidget *, gpointer data) { gtk_stack_set_visible_child_name(GTK_STACK(data), "menu"); }
 
@@ -58,9 +67,10 @@ void refresh(Page *page) {
 void createNetwork(GtkWidget *, gpointer data) {
     auto *page = static_cast<Page *>(data);
     try {
-        page->computers = ui::integer(page->size, "cantidad de computadoras");
+        int selectedExample = gtk_combo_box_get_active(GTK_COMBO_BOX(page->example));
+        page->computers = selectedExample > 0 ? exampleSize(selectedExample) : ui::integer(page->size, "cantidad de computadoras");
         if (page->computers <= 0) throw std::invalid_argument("La cantidad debe ser positiva.");
-        page->edges.clear(); ui::clearList(page->connections); setLabel(page->networkCount, "Redes actuales: " + std::to_string(page->computers)); setLabel(page->result, "Agregue conexiones o configure una consulta.");
+        page->edges = exampleEdges(selectedExample); ui::clearList(page->connections); for (const auto &[from, to] : page->edges) ui::addListItem(page->connections, "Computadora " + std::to_string(from) + " ↔ " + std::to_string(to)); setLabel(page->networkCount, "Redes actuales: " + std::to_string(page->computers)); setLabel(page->result, selectedExample > 0 ? "Caso cargado. Puede agregar más conexiones o verificar A y B." : "Agregue conexiones o configure una consulta.");
         gtk_stack_set_visible_child_name(GTK_STACK(page->internalStack), "workspace"); refresh(page);
     } catch (const std::exception &error) { ui::message(page->window, "Datos inválidos", error.what()); }
 }
@@ -91,7 +101,7 @@ GtkWidget *createUnionFindView(GtkWidget *window, GtkWidget *rootStack) {
     GtkWidget *root = ui::verticalBox(); gtk_container_set_border_width(GTK_CONTAINER(root), 14);
     GtkWidget *header = ui::grid(); gtk_grid_attach(GTK_GRID(header), ui::button("← Menú", G_CALLBACK(back), rootStack), 0, 0, 1, 1); gtk_grid_attach(GTK_GRID(header), ui::label("Union-Find / DSU"), 1, 0, 1, 1); ui::add(root, header);
 
-    GtkWidget *setup = ui::verticalBox(); ui::add(setup, ui::label("Pantalla 1 · indique la cantidad de computadoras para crear la red.")); GtkWidget *setupGrid = ui::grid(); page->size = ui::entry("Ejemplo: 6"); ui::row(setupGrid, 0, "Cantidad N:", page->size); ui::add(setup, setupGrid); ui::add(setup, ui::button("Crear red →", G_CALLBACK(createNetwork), page)); gtk_stack_add_named(GTK_STACK(page->internalStack), setup, "setup");
+    GtkWidget *setup = ui::verticalBox(); ui::add(setup, ui::label("Pantalla 1 · indique N manualmente o cargue un caso pequeño de ejemplo.")); GtkWidget *setupGrid = ui::grid(); page->size = ui::entry("Ejemplo: 6"); ui::row(setupGrid, 0, "Cantidad N:", page->size); page->example = gtk_combo_box_text_new(); gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(page->example), "Manual"); gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(page->example), "Ejemplo: 3 redes pequeñas"); gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(page->example), "Ejemplo: 3 componentes"); gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(page->example), "Ejemplo: red conectada"); gtk_combo_box_set_active(GTK_COMBO_BOX(page->example), 0); ui::row(setupGrid, 1, "Caso prehecho:", page->example); ui::add(setup, setupGrid); ui::add(setup, ui::button("Crear red →", G_CALLBACK(createNetwork), page)); gtk_stack_add_named(GTK_STACK(page->internalStack), setup, "setup");
 
     GtkWidget *workspace = ui::verticalBox(); ui::add(workspace, ui::label("Pantalla 2 · agregue conexiones y observe cómo disminuye la cantidad de redes."));
     GtkWidget *body = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12); GtkWidget *left = ui::verticalBox(); GtkWidget *right = ui::verticalBox();
