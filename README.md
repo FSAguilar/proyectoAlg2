@@ -12,14 +12,11 @@ make
 También se puede compilar manualmente:
 
 ```bash
-g++ -std=c++17 main.cpp \
-    union_find/union_find.cpp \
-    programacion_dinamica/programacion_dinamica.cpp \
-    dijkstra/dijkstra.cpp \
-    -o proyectoAlg2
+make
+./proyectoAlg2
 ```
 
-`main.cpp` solo coordina la entrada y llama a `runUnionFind`, `runProgramacionDinamica` o `runDijkstra`. La implementación de cada algoritmo está en su carpeta y se expone mediante su archivo `.h`.
+`main.cpp` construye tres pestañas interactivas y llama a los algoritmos. Los componentes reutilizables de la interfaz están en `ui/`; por ejemplo, `ui::button(...)` crea un botón y conecta su callback. La implementación de cada algoritmo sigue en su carpeta y se expone mediante su archivo `.h`.
 
 Entrada esperada después de elegir una opción:
 
