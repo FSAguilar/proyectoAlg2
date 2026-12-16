@@ -27,15 +27,15 @@ void validateNode(int node, int computers) {
 }
 
 Result solve(int computers, const std::vector<std::pair<int, int>> &connections,
-             int firstComputer, int secondComputer, int targetComputer) {
+             int firstComputer, int secondComputer) {
     if (computers <= 0) throw std::invalid_argument("Debe existir al menos una computadora.");
-    validateNode(firstComputer, computers); validateNode(secondComputer, computers); validateNode(targetComputer, computers);
+    validateNode(firstComputer, computers); validateNode(secondComputer, computers);
     DisjointSet network(computers);
     for (const auto &[a, b] : connections) { validateNode(a, computers); validateNode(b, computers); network.unite(a, b); }
-    Result result{network.find(firstComputer) == network.find(secondComputer), {}};
+    int networkCount = 0;
     for (int computer = 0; computer < computers; ++computer)
-        if (network.find(computer) == network.find(targetComputer)) result.connectedComputers.push_back(computer);
-    return result;
+        if (network.find(computer) == computer) ++networkCount;
+    return {network.find(firstComputer) == network.find(secondComputer), networkCount};
 }
 
 }
